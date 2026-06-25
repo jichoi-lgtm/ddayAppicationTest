@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html class="light" lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Momentum | D-Day Tracker</title>
+  
+  <!-- Tailwind CSS & Google Fonts & Material Symbols Loading -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  
+  <!-- Premium Custom Styling Config -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#d7dadf",
+            "surface-container-low": "#f1f4f9",
+            "outline": "#6b7a75",
+            "on-tertiary-container": "#723c00",
+            "on-surface-variant": "#3b4a45",
+            "primary": "#006b5a",
+            "inverse-surface": "#2d3135",
+            "surface-container": "#ebeef3",
+            "primary-fixed": "#58fbda",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#005143",
+            "secondary-fixed": "#d8e2ff",
+            "tertiary-container": "#ffa557",
+            "primary-container": "#00d1b2",
+            "tertiary": "#904d00",
+            "surface-container-high": "#e5e8ee",
+            "surface-variant": "#e0e3e8",
+            "on-surface": "#181c20",
+            "on-secondary-container": "#fefcff",
+            "surface-tint": "#006b5a",
+            "on-primary-container": "#005446",
+            "on-secondary-fixed-variant": "#004493",
+            "on-error-container": "#93000a",
+            "surface": "#f7f9ff",
+            "tertiary-fixed": "#ffdcc3",
+            "on-tertiary-fixed-variant": "#6e3900",
+            "background": "#f7f9ff",
+            "surface-container-highest": "#e0e3e8",
+            "secondary-fixed-dim": "#adc7ff",
+            "secondary-container": "#0070ea",
+            "inverse-on-surface": "#eef1f6",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#ffb77d",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "secondary": "#0059bb",
+            "on-primary-fixed": "#00201a",
+            "outline-variant": "#bacac4",
+            "on-background": "#181c20",
+            "on-tertiary-fixed": "#2f1500",
+            "on-secondary-fixed": "#001a41",
+            "inverse-primary": "#2cdebf",
+            "primary-fixed-dim": "#2cdebf",
+            "surface-container-lowest": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface-bright": "#f7f9ff",
+            "error": "#ba1a1a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "stack-md": "24px",
+            "container-max": "1200px",
+            "base-unit": "8px",
+            "margin-desktop": "40px",
+            "stack-sm": "8px",
+            "stack-lg": "48px",
+            "gutter": "24px",
+            "margin-mobile": "16px"
+          },
+          "fontFamily": {
+            "display-lg-mobile": ["Plus Jakarta Sans"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "display-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "display-lg-mobile": ["36px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+            "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+            "label-sm": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600"}],
+            "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+            "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+          }
+        },
+      },
+    }
+  </script>
+
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: #f7f9ff;
+      min-height: max(884px, 100dvh);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .card-shadow {
+      border: 1px solid #E9ECEF;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-shadow:hover {
+      box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.04);
+      transform: translateY(-3px);
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  </style>
+</head>
+<body class="font-body-md text-on-surface">
+
+  <!-- 1. TopAppBar -->
+  <header class="w-full top-0 sticky z-50 bg-surface border-b border-outline-variant">
+    <div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-4 max-w-container-max mx-auto">
+      <div class="flex items-center gap-4">
+        <button class="flex items-center justify-center p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 duration-150 ease-in-out">
+          <span class="material-symbols-outlined text-primary">calendar_today</span>
+        </button>
+        <h1 class="font-display-lg text-headline-md text-primary tracking-tight">Momentum</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="toggleFormBtn" class="flex items-center justify-center p-2 rounded-full hover:bg-surface-container-low transition-all active:scale-95 duration-200 ease-in-out" title="마일스톤 등록 열기">
+          <span id="toggleIcon" class="material-symbols-outlined text-primary transition-transform duration-300">add</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Accordion sliding Form drawer (Smooth Tailwind transition) -->
+  <div id="formPanel" class="max-h-0 overflow-hidden transition-all duration-300 ease-in-out bg-surface-container-lowest border-b border-outline-variant">
+    <div class="px-margin-mobile md:px-margin-desktop py-6 max-w-container-max mx-auto">
+      <form id="ddayForm" class="flex flex-col gap-5 max-w-xl" novalidate>
+        <!-- Category chips selection -->
+        <div class="flex flex-col gap-2">
+          <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">이벤트 종류</span>
+          <div class="grid grid-cols-4 gap-2">
+            <input type="radio" name="category" id="cat-dday" value="dday" checked class="peer/dday hidden">
+            <label for="cat-dday" class="flex justify-center items-center py-2.5 rounded-xl border border-outline-variant bg-surface text-center cursor-pointer text-sm font-semibold text-on-surface-variant peer-checked/dday:bg-primary-container peer-checked/dday:text-on-primary-container peer-checked/dday:border-primary transition-all duration-200">
+              D-Day
+            </label>
+
+            <input type="radio" name="category" id="cat-work" value="work" class="peer/work hidden">
+            <label for="cat-work" class="flex justify-center items-center py-2.5 rounded-xl border border-outline-variant bg-surface text-center cursor-pointer text-sm font-semibold text-on-surface-variant peer-checked/work:bg-secondary-container peer-checked/work:text-white peer-checked/work:border-secondary transition-all duration-200">
+              Work
+            </label>
+
+            <input type="radio" name="category" id="cat-personal" value="personal" class="peer/personal hidden">
+            <label for="cat-personal" class="flex justify-center items-center py-2.5 rounded-xl border border-outline-variant bg-surface text-center cursor-pointer text-sm font-semibold text-on-surface-variant peer-checked/personal:bg-tertiary-container peer-checked/personal:text-on-tertiary-container peer-checked/personal:border-tertiary transition-all duration-200">
+              Personal
+            </label>
+
+            <input type="radio" name="category" id="cat-hobby" value="hobby" class="peer/hobby hidden">
+            <label for="cat-hobby" class="flex justify-center items-center py-2.5 rounded-xl border border-outline-variant bg-surface text-center cursor-pointer text-sm font-semibold text-on-surface-variant peer-checked/hobby:bg-surface-variant peer-checked/hobby:text-on-surface-variant peer-checked/hobby:border-outline transition-all duration-200">
+              Hobby
+            </label>
+          </div>
+        </div>
+
+        <!-- Title Input -->
+        <div class="flex flex-col gap-2">
+          <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="titleInput">이벤트 이름</label>
+          <input 
+            type="text" 
+            id="titleInput" 
+            class="w-full bg-surface border border-outline-variant rounded-xl px-4 py-3 text-on-surface placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200" 
+            placeholder="예: Wedding Anniversary, Global Launch Event"
+            maxlength="24"
+            required
+          >
+        </div>
+
+        <!-- Date Input -->
+        <div class="flex flex-col gap-2">
+          <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="dateInput">날짜</label>
+          <input 
+            type="date" 
+            id="dateInput" 
+            class="w-full bg-surface border border-outline-variant rounded-xl px-4 py-3 text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200" 
+            required
+          >
+        </div>
+
+        <!-- Save Button -->
+        <button type="submit" class="w-full bg-primary text-white font-semibold py-3.5 rounded-xl hover:bg-primary/95 transition-all duration-200 active:scale-[0.99] flex justify-center items-center gap-2 mt-2">
+          <span>마일스톤 저장하기</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Main Content Container -->
+  <main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-stack-lg min-h-screen pb-40">
+    
+    <!-- Hero Summary Section -->
+    <section class="mb-stack-lg">
+      <div class="flex flex-col gap-2">
+        <p class="font-label-sm text-label-sm text-primary uppercase tracking-widest">Ongoing Journey</p>
+        <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">Your Milestones</h2>
+      </div>
+    </section>
+
+    <!-- Dynamic D-Day Cards List Container -->
+    <div id="ddayList" class="flex flex-col gap-stack-md transition-all duration-300">
+      <!-- Dynamic components injected by JS -->
+    </div>
+
+    <!-- Featured Visual Section -->
+    <section class="mt-stack-lg grid grid-cols-1 md:grid-cols-2 gap-gutter">
+      <!-- Daily Quote Banner -->
+      <div class="rounded-xl overflow-hidden aspect-video relative group card-shadow">
+        <div class="bg-cover bg-center w-full h-full transform transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDqepdN6WL4jmSaNQZi8D7lcKgnTWGgHmiaAL-vIOr8CqtUHfHYLpQWWG9gFGn7oxeOMTGh7B6H2CmpVj4PhdxpTVY2_DI57eEkC8j_qezlSwbn38-SHQXgPARtKXSrXn3mn2pbL0ILXTf11iCEh9dJr8ViIWi1iXKmpyNwvzZudlUF5dd8YNoNI3IDangnlLqf-oB9HirOJWOE2EILOKSZpTGlh9MGLhNciQltmsrm3EFPKtNaO-a_ncbBnaa6PAFCc6M5u-QXngjY')"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex flex-col justify-end p-8">
+          <p class="text-white/80 font-label-sm text-label-sm mb-2">DAILY QUOTE</p>
+          <h4 id="quoteBox" class="text-white font-headline-md text-headline-md">"The best time to plant a tree was 20 years ago. The second best time is now."</h4>
+        </div>
+      </div>
+
+      <!-- Stay Motivated Banner -->
+      <div class="bg-primary p-8 rounded-xl flex flex-col justify-center items-start card-shadow text-white">
+        <span class="material-symbols-outlined text-on-primary text-6xl mb-4" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+        <h3 class="font-headline-md text-headline-md mb-2">Stay Motivated</h3>
+        <p class="text-white/85 font-body-md text-body-md max-w-sm">Focus on the path ahead. Momentum helps you visualize the time remaining for what truly matters most in your life.</p>
+        <button class="mt-6 bg-white text-primary px-6 py-3 rounded-full font-semibold text-sm hover:bg-primary-fixed hover:text-on-primary transition-all duration-200 active:scale-95" onclick="showToast('기록하는 습관이 꿈을 마일스톤으로 만듭니다.', 'success')">Explore Tools</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 4. Bottom Navigation Bar -->
+  <nav id="bottomNav" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-4 pb-safe bg-surface border-t border-outline-variant shadow-lg">
+    <!-- All Tab (Active) -->
+    <button data-filter="all" class="nav-tab flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1.5 transition-all duration-300 active:scale-95">
+      <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">list_alt</span>
+      <span class="font-label-sm text-label-sm mt-0.5">All</span>
+    </button>
+    <!-- Upcoming Tab -->
+    <button data-filter="upcoming" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-primary transition-all duration-300 active:scale-95">
+      <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">event_upcoming</span>
+      <span class="font-label-sm text-label-sm mt-0.5">Upcoming</span>
+    </button>
+    <!-- Past Tab -->
+    <button data-filter="past" class="nav-tab flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-primary transition-all duration-300 active:scale-95">
+      <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+      <span class="font-label-sm text-label-sm mt-0.5">Past</span>
+    </button>
+  </nav>
+
+  <!-- 5. Floating Action Button (FAB) -->
+  <button id="fabBtn" class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-white rounded-full shadow-xl flex items-center justify-center hover:bg-primary/95 transition-all active:scale-90 duration-200 z-40" title="새 이벤트 등록">
+    <span class="material-symbols-outlined text-3xl">add</span>
+  </button>
+
+  <!-- 6. Custom Elegant Toast Notifications -->
+  <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 flex flex-col gap-2 z-[9999] pointer-events-none w-[calc(100%-40px)] max-w-[400px]"></div>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    const STORAGE_KEY = 'ddays';
+    const ddayForm = document.getElementById('ddayForm');
+    const titleInput = document.getElementById('titleInput');
+    const dateInput = document.getElementById('dateInput');
+    const ddayList = document.getElementById('ddayList');
+    const toastContainer = document.getElementById('toast-container');
+    const formPanel = document.getElementById('formPanel');
+    const toggleFormBtn = document.getElementById('toggleFormBtn');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const fabBtn = document.getElementById('fabBtn');
+    const quoteBox = document.getElementById('quoteBox');
+    const navTabs = document.querySelectorAll('#bottomNav .nav-tab');
+
+    // Quotes Pool
+    const quotes = [
+      "\"The best time to plant a tree was 20 years ago. The second best time is now.\"",
+      "\"Yesterday is history, tomorrow is a mystery, today is a gift. That's why it is called the present.\"",
+      "\"The only way to do great work is to love what you do.\"",
+      "\"Future depends on what you do today. Small steps everyday.\"",
+      "\"Do not watch the clock; do what it does. Keep going.\""
+    ];
+
+    let currentFilter = 'all';
+
+    // Form Drawer Toggle (Applies to both Header + button & FAB)
+    function toggleFormDrawer() {
+      const isOpen = formPanel.classList.contains('max-h-[500px]');
+      if (isOpen) {
+        formPanel.classList.remove('max-h-[500px]');
+        formPanel.classList.add('max-h-0');
+        toggleIcon.style.transform = 'rotate(0deg)';
+      } else {
+        formPanel.classList.remove('max-h-0');
+        formPanel.classList.add('max-h-[500px]');
+        toggleIcon.style.transform = 'rotate(45deg)';
+        titleInput.focus();
+      }
+    }
+
+    toggleFormBtn.addEventListener('click', toggleFormDrawer);
+    fabBtn.addEventListener('click', toggleFormDrawer);
+
+    // Toast alerts helper
+    function showToast(message, type = 'error') {
+      const toast = document.createElement('div');
+      toast.className = `toast flex items-center gap-3 bg-slate-900 text-white rounded-xl px-4 py-3 text-sm font-semibold shadow-xl border-l-4 pointer-events-auto transition-all duration-300 ${type === 'success' ? 'border-emerald-500' : 'border-rose-500'}`;
+      
+      const icon = type === 'success'
+        ? `<span class="material-symbols-outlined text-emerald-500" style="font-variation-settings: 'FILL' 1;">check_circle</span>`
+        : `<span class="material-symbols-outlined text-rose-500" style="font-variation-settings: 'FILL' 1;">error</span>`;
+      
+      toast.innerHTML = `${icon} <span>${message}</span>`;
+      toastContainer.appendChild(toast);
+      
+      // Auto-removal with fade-out
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
+      }, 3000);
+    }
+
+    // Storage access
+    function getDdays() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const data = raw ? JSON.parse(raw) : [];
+        return data.map(item => {
+          if (!item.category) item.category = 'dday';
+          if (!item.createdAt) item.createdAt = new Date(item.id).toISOString().split('T')[0];
+          return item;
+        });
+      } catch (e) {
+        showToast('저장 데이터를 불러오는 과정에서 오류가 났습니다.');
+        return [];
+      }
+    }
+
+    function saveDdays(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast('데이터 저장 한도를 초과했습니다.');
+      }
+    }
+
+    // Watermark Icon & Styles Mapping
+    const categoriesMeta = {
+      dday: {
+        badge: 'bg-primary-container text-on-primary-container',
+        counter: 'text-primary',
+        bar: 'bg-primary',
+        icon: 'favorite'
+      },
+      work: {
+        badge: 'bg-secondary-container text-white',
+        counter: 'text-secondary',
+        bar: 'bg-secondary',
+        icon: 'public'
+      },
+      personal: {
+        badge: 'bg-tertiary-container text-on-tertiary-container',
+        counter: 'text-tertiary',
+        bar: 'bg-tertiary',
+        icon: 'flight'
+      },
+      hobby: {
+        badge: 'bg-surface-variant text-on-surface-variant',
+        counter: 'text-on-surface-variant',
+        bar: 'bg-outline',
+        icon: 'grade'
+      }
+    };
+
+    // Math metrics
+    function getDdayMetrics(event) {
+      const [y, m, d] = event.targetDate.split('-').map(Number);
+      const targetDate = new Date(y, m - 1, d);
+      
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      const diffTime = targetDate.getTime() - today.getTime();
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+      
+      const [cy, cm, cd] = event.createdAt.split('-').map(Number);
+      const createdDate = new Date(cy, cm - 1, cd);
+      
+      const total = targetDate.getTime() - createdDate.getTime();
+      const passed = today.getTime() - createdDate.getTime();
+      
+      let progress = 0;
+      if (total > 0) {
+        progress = (passed / total) * 100;
+        progress = Math.min(100, Math.max(0, progress));
+      } else {
+        progress = 100;
+      }
+
+      let text = '';
+      if (diffDays === 0) text = 'D-Day';
+      else if (diffDays > 0) text = `D-${diffDays}`;
+      else text = `D+${Math.abs(diffDays)}`;
+
+      return { diffDays, text, progress: progress.toFixed(0) };
+    }
+
+    // Dynamic Render
+    function renderDdays() {
+      const ddays = getDdays();
+      ddayList.innerHTML = '';
+
+      // Cycle quotes dynamically
+      const randomQ = quotes[Math.floor(Math.random() * quotes.length)];
+      if (quoteBox) quoteBox.textContent = randomQ;
+
+      // Filter logic
+      const filtered = ddays.filter(item => {
+        const metrics = getDdayMetrics(item);
+        if (currentFilter === 'upcoming') return metrics.diffDays >= 0;
+        if (currentFilter === 'past') return metrics.diffDays < 0;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        ddayList.innerHTML = `
+          <div class="flex flex-col items-center justify-center p-12 text-center bg-surface-container-lowest rounded-xl border border-outline-variant gap-4 card-shadow">
+            <span class="material-symbols-outlined text-primary text-5xl bg-primary-container/20 p-4 rounded-full" style="font-variation-settings: 'FILL' 0;">info</span>
+            <div>
+              <p class="font-semibold text-on-surface text-lg">마일스톤이 존재하지 않습니다</p>
+              <p class="text-sm text-on-surface-variant mt-1">상단의 + 버튼이나 아래 FAB 버튼으로 첫 일정을 정해보세요!</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Render cards
+      filtered.forEach(event => {
+        const metrics = getDdayMetrics(event);
+        const meta = categoriesMeta[event.category];
+        
+        const card = document.createElement('div');
+        card.className = 'card-shadow bg-surface-container-lowest rounded-xl p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center relative overflow-hidden transition-all duration-300';
+        card.setAttribute('data-id', event.id);
+
+        card.innerHTML = `
+          <!-- Left info area -->
+          <div class="flex flex-col gap-3 z-10 w-full md:w-auto">
+            <div class="inline-flex items-center px-3 py-1 ${meta.badge} rounded-full w-fit">
+              <span class="font-label-sm text-label-sm uppercase">${event.category}</span>
+            </div>
+            <div>
+              <h3 class="font-headline-md text-headline-md text-on-surface break-all">${event.title}</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant mt-1">Target: ${event.targetDate.replace(/-/g, '.')}</p>
+            </div>
+          </div>
+
+          <!-- Right counter area -->
+          <div class="mt-6 md:mt-0 z-10 flex flex-col items-start md:items-end w-full md:w-auto">
+            <span class="font-display-lg text-display-lg ${meta.counter}">${metrics.text}</span>
+            <div class="w-48 h-2 bg-surface-container mt-4 rounded-full overflow-hidden">
+              <div class="h-full ${meta.bar} transition-all duration-500" style="width: ${metrics.progress}%"></div>
+            </div>
+          </div>
+
+          <!-- Subtle Background Watermark icon -->
+          <div class="absolute right-2 top-2 opacity-5 pointer-events-none p-2 md:p-4">
+            <span class="material-symbols-outlined text-[100px] md:text-[120px]" style="font-variation-settings: 'FILL' 1;">${meta.icon}</span>
+          </div>
+
+          <!-- Absolute Delete Button overlay -->
+          <button class="btn-delete absolute top-4 right-4 z-20 text-slate-300 hover:text-rose-500 hover:bg-rose-50 p-1.5 rounded-full transition-all duration-200 opacity-50 hover:opacity-100" title="마일스톤 삭제">
+            <span class="material-symbols-outlined text-xl">close</span>
+          </button>
+        `;
+
+        // Event handler for absolute close overlay button
+        const delBtn = card.querySelector('.btn-delete');
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          triggerDeleteAnimation(event.id, card);
+        });
+
+        ddayList.appendChild(card);
+      });
+    }
+
+    // Deletion animation
+    function triggerDeleteAnimation(id, cardElement) {
+      cardElement.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        const ddays = getDdays();
+        const filtered = ddays.filter(item => item.id !== id);
+        saveDdays(filtered);
+        renderDdays();
+        showToast('선택하신 마일스톤이 안전하게 삭제되었습니다.', 'success');
+      }, 300);
+    }
+
+    // Form process
+    ddayForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const title = titleInput.value.trim();
+      const targetDate = dateInput.value;
+      const category = document.querySelector('input[name="category"]:checked').value;
+
+      if (!title) {
+        showToast('마일스톤 이름을 기입해 주세요.');
+        titleInput.focus();
+        return;
+      }
+
+      if (!targetDate) {
+        showToast('목표 날짜를 지정해 주세요.');
+        dateInput.focus();
+        return;
+      }
+
+      // Check standard date string syntax
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dateRegex.test(targetDate)) {
+        showToast('날짜의 형식이 잘못되었습니다.');
+        dateInput.focus();
+        return;
+      }
+
+      // Logical existence check (e.g. leap year February 30)
+      const [year, month, day] = targetDate.split('-').map(Number);
+      const testDate = new Date(year, month - 1, day);
+      if (testDate.getFullYear() !== year || testDate.getMonth() !== month - 1 || testDate.getDate() !== day) {
+        showToast('달력상 실존하지 않는 날짜입니다.');
+        dateInput.focus();
+        return;
+      }
+
+      // Construct storage object
+      const todayStr = new Date().toISOString().split('T')[0];
+      const newEvent = {
+        id: Date.now(),
+        title,
+        targetDate,
+        category,
+        createdAt: todayStr
+      };
+
+      const ddays = getDdays();
+      ddays.push(newEvent);
+      saveDdays(ddays);
+
+      // Clean, close and draw
+      ddayForm.reset();
+      formPanel.classList.remove('max-h-[500px]');
+      formPanel.classList.add('max-h-0');
+      toggleIcon.style.transform = 'rotate(0deg)';
+
+      renderDdays();
+      showToast('성공적으로 새로운 마일스톤이 생성되었습니다.', 'success');
+    });
+
+    // SPA Nav bar tab filter toggle mechanics (Provided style transition matching)
+    navTabs.forEach(tab => {
+      tab.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        // Style reset for siblings
+        navTabs.forEach(l => {
+          l.className = "nav-tab flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-primary transition-all duration-300 active:scale-95";
+          const icon = l.querySelector('.material-symbols-outlined');
+          if (icon) icon.style.fontVariationSettings = "'FILL' 0";
+        });
+
+        // Set active style on trigger
+        this.className = "nav-tab flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1.5 transition-all duration-300 active:scale-95";
+        const icon = this.querySelector('.material-symbols-outlined');
+        if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+
+        // Assign filter state & paint
+        currentFilter = this.getAttribute('data-filter');
+        renderDdays();
+      });
+    });
+
+    // Startup process
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDdays();
+    });
+  </script>
+</body>
+</html>
